@@ -19,6 +19,7 @@ Configurare Pest per usare il Postgres reale `app_test` e Redis reale DB `2` con
 - Configurazione del servizio Compose `app`, coperta da T-004.
 - Test di funzionalità di prodotti/categorie o endpoint API non ancora implementati.
 - Test con servizi simulati al posto di Postgres e Redis reali.
+- Verifica dello schema del database `app`: `RefreshDatabase` migra solo `app_test`, mentre lo schema di sviluppo è coperto da T-004.
 
 ## File modificabili
 
@@ -39,7 +40,7 @@ Configurare Pest per usare il Postgres reale `app_test` e Redis reale DB `2` con
 - Prima della configurazione, scrivere il test di raggiungibilità e osservare un RED dovuto alla configurazione attuale SQLite/array o all'assenza della connessione prevista; registrare il motivo preciso dell'errore.
 - Portare il test a GREEN eseguendo una scrittura e una lettura Postgres con dati temporanei e una scrittura/lettura tramite la cache Laravel su Redis reale. Usare la cache Laravel per verificare anche il prefisso `test_`.
 - Tenere separati il caso Postgres e il caso cache Redis: un test per comportamento, Arrange/Act/Assert e un solo Act per test.
-- Dimostrare che il test usa `app_test` e Redis DB `2` con prefisso `test_`, senza scrivere sul database `app` o Redis DB `1`.
+- Dimostrare che il test usa `app_test` e Redis DB `2` con prefisso `test_`, senza scrivere sul database `app` o sui Redis DB `0` e `1` dello sviluppo.
 - Pulire o isolare i dati temporanei perché esecuzioni successive non interferiscano.
 
 ## Strategia di test
@@ -48,12 +49,14 @@ RED/GREEN: creare test Pest d'integrazione separati per Postgres e cache Redis, 
 
 ## Comandi da eseguire
 
+Tutti i comandi `docker compose` usano `--env-file compose.env`.
+
 - `git status --short`
 - `git diff --stat`
 - `git diff --check`
-- `docker compose exec app composer show pestphp/pest`
-- `docker compose exec app vendor/bin/pest <percorso-del-test>`
-- `docker compose exec app vendor/bin/pest`
+- `docker compose --env-file compose.env exec app composer show pestphp/pest`
+- `docker compose --env-file compose.env exec app vendor/bin/pest <percorso-del-test>`
+- `docker compose --env-file compose.env exec app vendor/bin/pest`
 - Verifica esplicita dei database configurati in PHPUnit e di Redis DB/prefisso usati dal test.
 
 Nel task completato registrare l'output RED, l'output GREEN e i controlli dell'isolamento.

@@ -10,10 +10,10 @@ Lo stato operativo vive nei singoli task. Questo documento riassume obiettivi, c
 
 **Task proposti:**
 
-- [T-001 — PHP 8.5 locale, Composer e qualità](../tasks/proposed/T-001-php-85-locale-composer-qualita.md)
-- [T-002 — Dockerfile PHP 8.5](../tasks/proposed/T-002-dockerfile-php-85.md)
-- [T-003 — Compose Postgres e Redis](../tasks/proposed/T-003-compose-postgres-redis.md)
-- [T-004 — Compose app](../tasks/proposed/T-004-compose-app.md)
+- [T-001 — PHP 8.5 locale, Composer e qualità](../tasks/completed/T-001-php-85-locale-composer-qualita.md)
+- [T-002 — Dockerfile PHP 8.5](../tasks/completed/T-002-dockerfile-php-85.md)
+- [T-003 — Compose Postgres e Redis](../tasks/completed/T-003-compose-postgres-redis.md)
+- [T-004 — Compose app](../tasks/completed/T-004-compose-app.md)
 - [T-005 — Pest con Postgres e Redis di test](../tasks/proposed/T-005-pest-postgres-redis-test.md)
 - [T-006 — nginx e smoke test HTTP](../tasks/proposed/T-006-nginx-smoke-test.md)
 

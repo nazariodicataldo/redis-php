@@ -13,4 +13,10 @@ Categorie disponibili: `Added`, `Changed`, `Deprecated`, `Removed`, `Fixed`, `Se
 - `compose.yml` con i servizi `postgres` (PostgreSQL 17) e `redis` (Redis 8), entrambi con healthcheck.
 - Volume `postgres-data` per la persistenza dei dati Postgres. Redis non ha volume.
 - Script `docker/postgres/init/01-create-database.sql`, che crea il database `app_test` alla prima inizializzazione del volume.
-- `compose.env.example` con le variabili di Compose e `REDIS_DB=1`. `compose.env` è ignorato da Git e va passato a Compose con `--env-file`.
+- `compose.env.example` con le chiavi di Compose: `APP_KEY=`, `POSTGRES_DB`, `POSTGRES_USER`, `POSTGRES_PASSWORD`, `REDIS_DB=0`, `REDIS_CACHE_DB=1`. `compose.env` è ignorato da Git e va passato a Compose con `--env-file`.
+- Servizio `app` in `compose.yml`: build dal Dockerfile di `docker/backend/`, bind mount di `backend/`, volumi `backend-vendor` e `composer-cache`, `environment` alimentata da `compose.env`, `depends_on` con `condition: service_healthy` verso `postgres` e `redis`.
+- Migrazioni eseguite sul database `app` dal container; ambiente ricostruibile da zero: dopo `down -v` e `up -d`, `composer install` ricostruisce `vendor` e `migrate` ricrea lo schema.
+
+### Removed
+
+- `backend/.env` e `backend/.env.example`: `compose.env` è l'unica sorgente delle variabili d'ambiente.

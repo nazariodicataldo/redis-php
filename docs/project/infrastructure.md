@@ -30,28 +30,31 @@ Sequenza di configurazione M1:
 
 ## Redis e isolamento dei test
 
-- Sviluppo: Redis DB `1`.
+- Sviluppo: Redis DB `0` per la connessione `default` e DB `1` per la cache (`CACHE_STORE=redis`).
 - Test: Redis DB `2` e prefisso `test_`, configurati in `backend/phpunit.xml`.
-- Le prove Pest usano dati temporanei ma reali: scrivono e leggono da `app_test` e dalla cache Laravel collegata a Redis DB `2`, con prefisso `test_`. Non devono modificare il database `app` o Redis DB `1`.
+- Le prove Pest usano dati temporanei ma reali: scrivono e leggono da `app_test` e dalla cache Laravel collegata a Redis DB `2`, con prefisso `test_`. Non devono modificare il database `app` o i Redis DB `0` e `1`.
 
 ## Variabili e volumi
 
-- Le variabili di connessione a Postgres e Redis vanno documentate nell'esempio ambiente del backend (`backend/.env.example`); la modalità con cui Compose carica questo file va verificata nel task Compose.
+- `compose.env` nella root è l'unica sorgente delle variabili d'ambiente ed è ignorato da Git; `compose.env.example` è tracciato e documenta le chiavi con segnaposto al posto dei segreti. `backend/.env` e `backend/.env.example` vengono rimossi in T-004.
 - `backend/phpunit.xml` imposta `DB_CONNECTION=pgsql`, `DB_HOST=postgres`, `DB_DATABASE=app_test`, `CACHE_STORE=redis`, `REDIS_CACHE_DB=2` e `CACHE_PREFIX=test_`.
-- Compose conserva cache Composer e `vendor` in volumi associati al servizio `app`. Se `composer.lock` cambia, Composer deve riallineare il volume `vendor` prima di eseguire i comandi PHP.
+- Le migrazioni del database `app` si eseguono in T-004; `phpunit.xml` non si applica fuori dai test, quindi `php artisan migrate` nel container colpisce `app`.
+- Compose conserva cache Composer e `vendor` in volumi associati al servizio `app`: `composer-cache` è montato sul default di Composer (`/root/.composer/cache`, decisione A di T-004) e `backend-vendor` ombreggia la directory `backend/vendor` dell'host, ferma alla versione di T-001. Se `composer.lock` cambia, Composer deve riallineare il volume `vendor` prima di eseguire i comandi PHP.
 - Il volume Postgres è persistente. Le istruzioni devono spiegare il limite di inizializzazione one-shot dello script per `app_test`.
 
 ## Comandi di verifica previsti
 
-Per il Dockerfile, prima che il servizio Compose `app` esista, si costruisce e si avvia un container singolo per controllare PHP 8.5, le estensioni e l'esecuzione di Artisan con il backend montato. Dopo aver aggiunto il servizio `app`, i comandi PHP e Composer si eseguono nel container:
+Per il Dockerfile, prima che il servizio Compose `app` esista, si costruisce e si avvia un container singolo per controllare PHP 8.5, le estensioni e l'esecuzione di Artisan con il backend montato. Dopo aver aggiunto il servizio `app`, i comandi PHP e Composer si eseguono nel container. Tutti i comandi `docker compose` usano `--env-file compose.env`, perché senza `backend/.env` le variabili servono all'interpolazione di `compose.yml`:
 
-- `docker compose up -d`
-- `docker compose ps`
-- `docker compose exec app composer install`
-- `docker compose exec app php artisan --version`
-- `docker compose exec app vendor/bin/pest`
-- `docker compose exec app vendor/bin/pint --test`
-- `docker compose exec app vendor/bin/phpstan analyse --memory-limit=1G`
-- `curl -i http://localhost/`
+- `docker compose --env-file compose.env up -d`
+- `docker compose --env-file compose.env ps`
+- `docker compose --env-file compose.env exec app composer install`
+- `docker compose --env-file compose.env exec app php artisan --version`
+- `docker compose --env-file compose.env exec app vendor/bin/pest`
+- `docker compose --env-file compose.env exec app vendor/bin/pint --test`
+- `docker compose --env-file compose.env exec app vendor/bin/phpstan analyse --memory-limit=1G`
+
+Il limite di memoria esplicito è obbligatorio: senza, il processo parallelo di Larastan supera il default 128M del php.ini del container (verificato in T-004; 256M è sufficiente).
+- `curl -i http://localhost:<porta>/` con la porta pubblicata da nginx
 
 I controlli e i relativi output vanno registrati nei task; questa documentazione non attesta che siano già stati eseguiti.
