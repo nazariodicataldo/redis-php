@@ -16,6 +16,7 @@ Categorie disponibili: `Added`, `Changed`, `Deprecated`, `Removed`, `Fixed`, `Se
 - `compose.env.example` con le chiavi di Compose: `APP_KEY=`, `POSTGRES_DB`, `POSTGRES_USER`, `POSTGRES_PASSWORD`, `REDIS_DB=0`, `REDIS_CACHE_DB=1`. `compose.env` è ignorato da Git e va passato a Compose con `--env-file`.
 - Servizio `app` in `compose.yml`: build dal Dockerfile di `docker/backend/`, bind mount di `backend/`, volumi `backend-vendor` e `composer-cache`, `environment` alimentata da `compose.env`, `depends_on` con `condition: service_healthy` verso `postgres` e `redis`.
 - Migrazioni eseguite sul database `app` dal container; ambiente ricostruibile da zero: dopo `down -v` e `up -d`, `composer install` ricostruisce `vendor` e `migrate` ricrea lo schema.
+- Ambiente di test Pest su servizi reali (T-005): `phpunit.xml` punta a Postgres `app_test` e cache Redis DB `2` con prefisso `test_` tramite voci `<server>`; test d'integrazione di scrittura/lettura con assert di isolamento da `app` e dai Redis DB `0` e `1`, tramite le connessioni di verifica `pgsql_dev` e `cache_dev` in `config/database.php`.
 
 ### Removed
 
