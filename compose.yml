@@ -2,7 +2,7 @@ name: redis-php
 
 services:
   postgres:
-    image: postgres:17
+    image: postgres:17@sha256:1b1eb5b6a5814539681da4115da7c68dba070af277f94e0a771b05d3b2ff4b3a
     environment:
       - POSTGRES_DB=${POSTGRES_DB}
       - POSTGRES_USER=${POSTGRES_USER}
@@ -17,7 +17,7 @@ services:
       retries: 5
       start_period: 30s
   redis:
-    image: redis:8-alpine
+    image: redis:8-alpine@sha256:7c001f908c1ff6b7cb87fabf75dce17abea4de0f4a4a1e26d94a43a7c2a4ddb2
     healthcheck:
       test: ["CMD", "redis-cli", "ping"]
       interval: 5s
@@ -37,7 +37,7 @@ services:
       - APP_NAME=RedisPHP
       - APP_ENV=local
       - APP_DEBUG=true
-      - APP_URL=http://localhost:8000 #provvisorio
+      - APP_URL=http://127.0.0.1:8080
       - DB_CONNECTION=pgsql
       - DB_PORT=5432
       - DB_HOST=postgres
@@ -49,10 +49,21 @@ services:
       - REDIS_DB=${REDIS_DB}
       - REDIS_CACHE_DB=${REDIS_CACHE_DB}
       - CACHE_STORE=redis
+      - SESSION_DRIVER=database
     volumes:
       - ./backend:/var/www/html
       - backend-vendor:/var/www/html/vendor
       - composer-cache:/root/.composer/cache
+  nginx:
+    image: nginx:stable-alpine@sha256:83cc137be6094da4a311e2882a048eb15d463ff06250f4c05dd611d27468bdce
+    depends_on:
+      app:
+        condition: service_started
+    ports:
+      - "127.0.0.1:8080:80"
+    volumes:
+      - ./docker/nginx/nginx.conf:/etc/nginx/nginx.conf:ro
+      - ./backend:/var/www/html:ro
 
 volumes:
   postgres-data:
